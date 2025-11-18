@@ -64,7 +64,7 @@ def learning(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, w_init):
     weightmx[STDP.i[:], STDP.j[:]] = STDP.w[:]
     return weightmx * 1e9  # *1e9 nS conversion
 
-def learning2(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, weightmx_in):
+def learning2(run_time_s, spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, weightmx_in):
     """
     Learns the second environment (very similar to `stdp.py/learning()` but initializes with a previous weight matrix)
     :param spiking_neurons, spike_times, taup, taum, Ap, Am, wmax: see `stdp.py/learning()`
@@ -91,11 +91,37 @@ def learning2(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, weightmx_i
             A_postsyn += Am
             w = clip(w + A_presyn, 0, wmax)
             """)
-    # initialize weights from the intermediate weight matrix
+    # initialize weights from the weight matrix
     STDP.connect(i=weightmx_in.row, j=weightmx_in.col)
     STDP.w = weightmx_in.data
 
-    run(400*second, report="text")
+    total_run = 200*second
+    run_so_far = 0*second
+#    while run_so_far < total_run:
+#        run(20*second, report='text')
+#        run_so_far += 20*second
+#
+#        weightmx_temp = np.zeros((nPCs, nPCs))
+#        weightmx_temp[STDP.i[:], STDP.j[:]] = STDP.w[:] * 1e9  # convert to nS
+#
+#        save_wmx(
+#            weightmx=weightmx_temp,
+#            npzf_name=os.path.join(base_path, "files", "wmx_temp_%i.npz"%(run_so_far/second))
+#        )
+
+    #    save_wmx(
+    #        weightmx=np.array(
+    #            [
+    #                [STDP.i[:], STDP.j[:], STDP.w[:]*1e9]  # convert to nS
+    #            ]
+    #        ).T,
+    #        npzf_name=os.path.join(base_path, "files", "wmx_temp_%i.npy"%(run_so_far/second))
+    #    )
+
+        # még el is kell menteni
+
+
+    run(run_time_s*second, report="text")
 
     weightmx = np.zeros((nPCs, nPCs))
     weightmx[STDP.i[:], STDP.j[:]] = STDP.w[:]
@@ -110,13 +136,16 @@ if __name__ == "__main__":
     except:
         STDP_mode = "sym"
     assert STDP_mode in ["asym", "sym"]
+    
+    run_seconds = int(os.environ.get("RUN_SECONDS", "200"))
+    print("Running for %i seconds" % run_seconds)
 
     place_cell_ratio = 0.5
     linear = True
     #f_in = "spike_trains_%.1f_linear.npz" % place_cell_ratio if linear else "spike_trains_%.1f.npz" % place_cell_ratio
-    f_in = "spw_spiketrains_out.npz"
+    f_in = "spw_spiketrains_out_200s.npz"
     f_in_wmx = "wmx_%s_%.1f_linear.npz" % (STDP_mode, place_cell_ratio) if linear else "wmx_%s_%.1f.pkl" % (STDP_mode, place_cell_ratio)
-    f_out = "wmx_%s_%.1f_linear_swr.npz" % (STDP_mode, place_cell_ratio) if linear else "wmx_%s_%.1f_swr.pkl" % (STDP_mode, place_cell_ratio)
+    f_out = "wmx_%s_%.1f_linear_swr_%i.npz" % (STDP_mode, place_cell_ratio, run_seconds) if linear else "wmx_%s_%.1f_swr_%i.pkl" % (STDP_mode, place_cell_ratio, run_seconds)
     #f_in = "intermediate_spike_trains_%.1f_linear.npz" % place_cell_ratio if linear else "intermediate_spike_trains_%.1f.npz" % place_cell_ratio
     #f_out = "intermediate_wmx_%s_%.1f_linear.npz" % (STDP_mode, place_cell_ratio) if linear else "intermediate_wmx_%s_%.1f.pkl" % (STDP_mode, place_cell_ratio)
 
@@ -145,7 +174,7 @@ if __name__ == "__main__":
 #    print("Loaded weight matrix shape new:", weightmx.shape)
 #    print("File name:", f_out[:-4])
 
-    weightmx = learning2(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, weightmx_in)
+    weightmx = learning2(run_seconds, spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, weightmx_in)
     weightmx *= scale_factor
     save_wmx(weightmx, os.path.join(base_path, "files", f_out))
 
