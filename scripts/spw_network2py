@@ -428,7 +428,8 @@ if __name__ == "__main__":
     save = False
     verbose = True
 
-    f_in = "wmx_%s_%.1f_linear_swr.npz" % (STDP_mode, place_cell_ratio) if linear else "wmx_%s_%.1f.pkl" % (STDP_mode, place_cell_ratio)
+    prev_learning_seconds = 200 # seconds of previous learning phase (used to load the correct weight matrix)
+    f_in = "wmx_%s_%.1f_linear_swr_%i" % (STDP_mode, place_cell_ratio, prev_learning_seconds) if linear else "wmx_%s_%.1f_swr_%i.pkl" % (STDP_mode, place_cell_ratio, prev_learning_seconds)
     PF_pklf_name = os.path.join(base_path, "files", "PFstarts_%s_linear.pkl" % place_cell_ratio) if linear else None
     dir_name = os.path.join(base_path, "figures", "%.2f_replay_det_%s_%.1f" % (1, STDP_mode, place_cell_ratio)) if linear else None
 
