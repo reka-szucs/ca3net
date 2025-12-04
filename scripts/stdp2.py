@@ -6,6 +6,7 @@ updated to produce symmetric STDP curve as reported in Mishra et al. 2016 - 10.1
 authors: András Ecker, Eszter Vértes, last update: 11.2017
 """
 
+from statistics import variance
 import os, sys, warnings
 import numpy as np
 import random as pyrandom
@@ -96,30 +97,6 @@ def learning2(run_time_s, spiking_neurons, spike_times, taup, taum, Ap, Am, wmax
     STDP.w = weightmx_in.data
 
     total_run = 200*second
-    run_so_far = 0*second
-#    while run_so_far < total_run:
-#        run(20*second, report='text')
-#        run_so_far += 20*second
-#
-#        weightmx_temp = np.zeros((nPCs, nPCs))
-#        weightmx_temp[STDP.i[:], STDP.j[:]] = STDP.w[:] * 1e9  # convert to nS
-#
-#        save_wmx(
-#            weightmx=weightmx_temp,
-#            npzf_name=os.path.join(base_path, "files", "wmx_temp_%i.npz"%(run_so_far/second))
-#        )
-
-    #    save_wmx(
-    #        weightmx=np.array(
-    #            [
-    #                [STDP.i[:], STDP.j[:], STDP.w[:]*1e9]  # convert to nS
-    #            ]
-    #        ).T,
-    #        npzf_name=os.path.join(base_path, "files", "wmx_temp_%i.npy"%(run_so_far/second))
-    #    )
-
-        # még el is kell menteni
-
 
     run(run_time_s*second, report="text")
 
@@ -163,6 +140,7 @@ if __name__ == "__main__":
         scale_factor = 0.62
 #    w_init = 1e-10  # S
     Ap *= wmax; Am *= wmax  # needed to reproduce Brian1 results
+#    wmax *= 1000
 
     spiking_neurons, spike_times = load_spike_trains(os.path.join(base_path, "files", f_in))
     npzf_name = os.path.join(base_path, "files", f_in_wmx)
@@ -176,6 +154,11 @@ if __name__ == "__main__":
 
     weightmx = learning2(run_seconds, spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, weightmx_in)
     weightmx *= scale_factor
+ 
+    print("variance: ", variance((weightmx.flatten())))
+    print("max weight: ", np.max(weightmx))
+#    print("min weight: ", np.min(weightmx))
+
     save_wmx(weightmx, os.path.join(base_path, "files", f_out))
 
 
