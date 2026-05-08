@@ -235,7 +235,7 @@ def plot_zoomed(spike_times, spiking_neurons, rate, title_, color_, multiplier_,
     return subset: see `_select_subset()`
     """
 
-    zoom_from = len_sim - 100  # ms
+    zoom_from = len_sim - 1000  # ms
 
     # get last 100ms of raster
     idx = np.where(spike_times > zoom_from)
@@ -313,7 +313,7 @@ def plot_zoomed(spike_times, spiking_neurons, rate, title_, color_, multiplier_,
         ax3.legend()
 
     fig.tight_layout()
-    fig_name = os.path.join(fig_dir, "%.2f_%s_zoomed.png" % (multiplier_, title_))
+    fig_name = os.path.join(fig_dir, "%.2f_%s_zoomed2.png" % (multiplier_, title_))
     fig.savefig(fig_name)
 
     if PC_pop:

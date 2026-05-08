@@ -58,7 +58,7 @@ def learning(spiking_neurons, spike_times, taup, taum, Ap, Am, wmax, w_init):
     STDP.connect(condition="i!=j", p=connection_prob_PC)
     STDP.w = w_init
 
-    run(400*second, report="text")
+    run(9.25*second, report="text")
 
     weightmx = np.zeros((nPCs, nPCs))
     weightmx[STDP.i[:], STDP.j[:]] = STDP.w[:]
@@ -86,13 +86,13 @@ if __name__ == "__main__":
         Ap = 0.01
         Am = -Ap
         wmax = 4e-8  # S
-        scale_factor = 1.27
+        scale_factor = 1.27 * 40
     elif STDP_mode == "sym":
         taup = taum = 62.5 * ms
         Ap = Am = 4e-3
         wmax = 2e-8  # S
-        scale_factor = 0.62
-    w_init = 1e-10  # S
+        scale_factor = 0.62 * 40
+    w_init = 1e-12  # S,     originally: 1e-10
     Ap *= wmax; Am *= wmax  # needed to reproduce Brian1 results
 
     spiking_neurons, spike_times = load_spike_trains(os.path.join(base_path, "files", f_in))

@@ -49,7 +49,19 @@ def hom_poisson(lambda_, n_rnds, t_max, seed):
     rnd_isis = _generate_exp_rand_numbers(lambda_, n_rnds, seed)
     poisson_proc = np.cumsum(rnd_isis)
 
-    assert poisson_proc[-1] > t_max, "Spike train is too short, consider increasing `n_rnds`!"
+    # If generated process is too short, extend by generating additional
+    # exponential ISIs in chunks (using incremented seeds) until we
+    # exceed t_max. This makes the function robust to larger `t_max`.
+    if poisson_proc[-1] <= t_max:
+        total_isis = rnd_isis
+        chunk = n_rnds
+        i = 1
+        while poisson_proc[-1] <= t_max:
+            more = _generate_exp_rand_numbers(lambda_, chunk, seed + i)
+            total_isis = np.concatenate((total_isis, more))
+            poisson_proc = np.cumsum(total_isis)
+            i += 1
+
     return poisson_proc[np.where(poisson_proc <= t_max)]
 
 
@@ -122,7 +134,7 @@ def inhom_poisson(lambda_, t_max, phi_start, linear, seed, phase0=0.0):
     :return: inhom_poisson_proc: inhomogenos Poisson process representing the spike train of a place cell
     """
 
-    poisson_proc = hom_poisson(lambda_, 10000, t_max, seed)  # hard coded 10000 works with 20Hz rate and 405sec spike train
+    poisson_proc = hom_poisson(lambda_, int(10000 * t_max / 405.0), t_max, seed)  # scales with t_max
 
     # keep only a subset of spikes
     lambda_t = evaluate_lambda_t(poisson_proc, phi_start, linear, phase0)
